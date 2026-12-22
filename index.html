@@ -46,7 +46,20 @@
     />
     <script>
       (function () {
+        function syncThemeMeta() {
+          var meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) {
+            meta.setAttribute(
+              "content",
+              document.documentElement.classList.contains("light")
+                ? "#f4f4f4"
+                : "#0a0a0a",
+            );
+          }
+        }
+
         function setThemeState() {
+          syncThemeMeta();
           var button = document.getElementById("theme-toggle");
           if (!button) return;
           button.setAttribute(
@@ -77,6 +90,7 @@
         } catch (error) {
           // Keep default dark theme when storage is unavailable.
         }
+        syncThemeMeta();
 
         window.addEventListener("DOMContentLoaded", function () {
           var themeButton = document.getElementById("theme-toggle");
@@ -106,6 +120,7 @@
         });
       })();
     </script>
+    <link rel="stylesheet" href="./tokens.css" />
     <style>
       *,
       *::before,
@@ -113,40 +128,6 @@
         margin: 0;
         padding: 0;
         box-sizing: border-box;
-      }
-
-      :root {
-        --bg: #0a0a0a;
-        --surface: #141414;
-        --fg: #f4f4f4;
-        --gold: #ff3d3d;
-        --gold-light: #ff6b6b;
-        --gold-glow: rgba(255,61,61,.14);
-        --purple: #ff3d3d;
-        --purple-soft: #ff6b6b;
-        --muted: #6e6e6e;
-        --text-soft: #a3a3a3;
-        --border: rgba(255,255,255,.16);
-        --border-soft: rgba(255,255,255,.08);
-        --hover: rgba(255,61,61,.06);
-        --border2: rgba(255,255,255,.25);
-      }
-
-      html.light {
-        --bg: #f4f4f4;
-        --surface: #ececec;
-        --fg: #111;
-        --gold: #dc2626;
-        --gold-light: #b91c1c;
-        --gold-glow: rgba(220,38,38,.12);
-        --purple: #dc2626;
-        --purple-soft: #b91c1c;
-        --muted: #777;
-        --text-soft: #444;
-        --border: rgba(0,0,0,.16);
-        --border-soft: rgba(0,0,0,.08);
-        --hover: rgba(220,38,38,.05);
-        --border2: rgba(0,0,0,.25);
       }
 
       html {
@@ -174,7 +155,7 @@
         content: "";
         position: fixed;
         inset: 0;
-        background-image: radial-gradient(var(--border) 1px, transparent 1.4px);
+        background-image: radial-gradient(var(--line) 1px, transparent 1.4px);
         background-size: 30px 30px;
         -webkit-mask-image: radial-gradient(ellipse 80% 70% at 50% 0%, #000 0%, transparent 75%);
         mask-image: radial-gradient(ellipse 80% 70% at 50% 0%, #000 0%, transparent 75%);
@@ -213,24 +194,24 @@
         right: 1.2rem;
         z-index: 10;
         background: transparent;
-        border: 0.5px solid var(--border);
-        border-radius: 1px;
+        border: 0.5px solid var(--line);
+        border-radius: var(--r-sm);
         width: 36px;
         height: 36px;
         display: flex;
         align-items: center;
         justify-content: center;
         cursor: pointer;
-        color: var(--muted);
+        color: var(--text-muted);
         transition:
           background 0.25s,
           border-color 0.25s,
           color 0.25s;
       }
       .theme-btn:hover {
-        background: var(--gold-glow);
-        border-color: var(--gold);
-        color: var(--gold);
+        background: var(--accent-dim);
+        border-color: var(--accent);
+        color: var(--accent);
       }
       .theme-btn:focus-visible {
         outline: 2px solid var(--fg);
@@ -275,7 +256,7 @@
         position: absolute;
         inset: -8px;
         border-radius: 50%;
-        border: 0.5px solid var(--border2);
+        border: 0.5px solid var(--line-strong);
         animation: rotateSlow 20s linear infinite;
       }
       .avatar-wrap::after {
@@ -283,14 +264,14 @@
         position: absolute;
         inset: -17px;
         border-radius: 50%;
-        border: 0.5px solid var(--border);
+        border: 0.5px solid var(--line);
         animation: rotateSlow 35s linear infinite reverse;
       }
       .avatar {
         width: 100px;
         height: 100px;
         border-radius: 50%;
-        border: 0.5px solid var(--border2);
+        border: 0.5px solid var(--line-strong);
         overflow: hidden;
         background: var(--surface);
       }
@@ -327,7 +308,7 @@
       }
       .name::before {
         content: "/";
-        color: var(--gold);
+        color: var(--accent);
         margin-right: 0.4em;
       }
       .role {
@@ -335,7 +316,7 @@
         font-size: 11px;
         letter-spacing: 0.2em;
         text-transform: uppercase;
-        color: var(--gold);
+        color: var(--accent);
         min-height: 1.5em;
         text-align: center;
         margin-bottom: 0.5rem;
@@ -346,7 +327,7 @@
       .tagline {
         font-size: 13px;
         font-weight: 300;
-        color: var(--muted);
+        color: var(--text-muted);
         letter-spacing: 0.04em;
         text-align: center;
         line-height: 1.7;
@@ -365,12 +346,12 @@
       .divider-line {
         flex: 1;
         height: 0.5px;
-        background: var(--border);
+        background: var(--line);
       }
       .divider-diamond {
         width: 5px;
         height: 5px;
-        border: 0.5px solid var(--border2);
+        border: 0.5px solid var(--line-strong);
         transform: rotate(45deg);
         flex-shrink: 0;
       }
@@ -388,8 +369,8 @@
         gap: 15px;
         padding: 15px 20px;
         background: transparent;
-        border: 0.5px solid var(--border);
-        border-radius: 1px;
+        border: 0.5px solid var(--line);
+        border-radius: var(--r-sm);
         text-decoration: none;
         color: var(--fg);
         opacity: 0;
@@ -412,8 +393,8 @@
         transition: width 0.4s cubic-bezier(0.22, 1, 0.36, 1);
       }
       .link:hover {
-        border-color: var(--gold);
-        background: var(--gold-glow);
+        border-color: var(--accent);
+        background: var(--accent-dim);
         transform: translateY(-2px);
         box-shadow: 0 12px 40px rgba(0,0,0,.5);
       }
@@ -475,12 +456,12 @@
       .link-sub {
         font-size: 12px;
         font-weight: 300;
-        color: var(--muted);
+        color: var(--text-muted);
         margin-top: 2px;
       }
       .link-arrow {
         font-size: 14px;
-        color: var(--border2);
+        color: var(--line-strong);
         transition:
           color 0.3s,
           transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
@@ -488,14 +469,14 @@
         z-index: 1;
       }
       .link:hover .link-arrow {
-        color: var(--gold);
+        color: var(--accent);
         transform: translateX(6px);
       }
 
       .footer {
         margin-top: 3.2rem;
         font-size: 11px;
-        color: var(--muted);
+        color: var(--text-muted);
         letter-spacing: 0.1em;
         animation: revealDown 1s 1.2s cubic-bezier(0.22, 1, 0.36, 1) both;
       }
@@ -554,22 +535,22 @@
   <body>
     <div class="cursor-follower" id="cursor-follower" aria-hidden="true"></div>
     <svg class="glyph glyph-tl" width="120" height="120" viewBox="0 0 120 120" fill="none" aria-hidden="true">
-      <g fill="var(--gold)">
+      <g fill="var(--accent)">
         <circle cx="10" cy="10" r="3"/><circle cx="30" cy="10" r="3"/><circle cx="50" cy="10" r="3"/><circle cx="70" cy="10" r="3"/>
         <circle cx="10" cy="30" r="3"/><circle cx="10" cy="50" r="3"/><circle cx="10" cy="70" r="3"/>
         <circle cx="30" cy="50" r="3"/><circle cx="50" cy="50" r="3"/><circle cx="70" cy="30" r="3"/>
       </g>
-      <rect x="60" y="60" width="40" height="40" rx="1" stroke="var(--gold)" stroke-width="1" opacity=".5"/>
-      <circle cx="110" cy="110" r="4" fill="var(--gold)"/>
+      <rect x="60" y="60" width="40" height="40" rx="1" stroke="var(--accent)" stroke-width="1" opacity=".5"/>
+      <circle cx="110" cy="110" r="4" fill="var(--accent)"/>
     </svg>
     <svg class="glyph glyph-br" width="120" height="120" viewBox="0 0 120 120" fill="none" aria-hidden="true">
-      <g fill="var(--gold)">
+      <g fill="var(--accent)">
         <circle cx="10" cy="10" r="3"/><circle cx="30" cy="10" r="3"/><circle cx="50" cy="10" r="3"/><circle cx="70" cy="10" r="3"/>
         <circle cx="10" cy="30" r="3"/><circle cx="10" cy="50" r="3"/><circle cx="10" cy="70" r="3"/>
         <circle cx="30" cy="50" r="3"/><circle cx="50" cy="50" r="3"/><circle cx="70" cy="30" r="3"/>
       </g>
-      <rect x="60" y="60" width="40" height="40" rx="1" stroke="var(--gold)" stroke-width="1" opacity=".5"/>
-      <circle cx="110" cy="110" r="4" fill="var(--gold)"/>
+      <rect x="60" y="60" width="40" height="40" rx="1" stroke="var(--accent)" stroke-width="1" opacity=".5"/>
+      <circle cx="110" cy="110" r="4" fill="var(--accent)"/>
     </svg>
 
     <button
