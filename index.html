@@ -46,57 +46,49 @@
     />
     <script>
       (function () {
-        function syncThemeMeta() {
-          var meta = document.querySelector('meta[name="theme-color"]');
-          if (meta) {
-            meta.setAttribute(
-              "content",
-              document.documentElement.classList.contains("light")
-                ? "#f4f4f4"
-                : "#0a0a0a",
-            );
-          }
+        var media = window.matchMedia("(prefers-color-scheme: light)");
+        var mode = "auto";
+
+        function isLight() {
+          return mode === "light" || (mode === "auto" && media.matches);
         }
 
-        function setThemeState() {
-          syncThemeMeta();
+        function syncTheme() {
+          var light = isLight();
+          document.documentElement.classList.toggle("light", light);
+          var meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) meta.setAttribute("content", light ? "#f4f4f4" : "#0a0a0a");
           var button = document.getElementById("theme-toggle");
           if (!button) return;
-          button.setAttribute(
-            "aria-pressed",
-            String(document.documentElement.classList.contains("light")),
-          );
+          var labels = {
+            auto: "Thème automatique",
+            light: "Thème clair — cliquer pour le thème sombre",
+            dark: "Thème sombre — cliquer pour le thème automatique",
+          };
+          button.setAttribute("aria-label", labels[mode]);
+          button.title = labels[mode];
+          button.dataset.themeMode = mode;
+          button.setAttribute("aria-pressed", String(mode === "light"));
         }
 
         function toggleTheme() {
-          document.documentElement.classList.toggle("light");
-          try {
-            localStorage.setItem(
-              "theme",
-              document.documentElement.classList.contains("light")
-                ? "light"
-                : "dark",
-            );
-          } catch (error) {
-            // localStorage can be unavailable in restricted contexts.
-          }
-          setThemeState();
+          mode = mode === "auto" ? "light" : mode === "light" ? "dark" : "auto";
+          try { localStorage.setItem("theme", mode); } catch (error) {}
+          syncTheme();
         }
 
         try {
-          if (localStorage.getItem("theme") === "light") {
-            document.documentElement.classList.add("light");
-          }
-        } catch (error) {
-          // Keep default dark theme when storage is unavailable.
-        }
-        syncThemeMeta();
+          var stored = localStorage.getItem("theme");
+          if (stored === "light" || stored === "dark" || stored === "auto") mode = stored;
+        } catch (error) {}
+        media.addEventListener("change", syncTheme);
+        syncTheme();
 
         window.addEventListener("DOMContentLoaded", function () {
           var themeButton = document.getElementById("theme-toggle");
           if (themeButton) {
             themeButton.addEventListener("click", toggleTheme);
-            setThemeState();
+            syncTheme();
           }
 
           var avatarImage = document.getElementById("avatar-image");
